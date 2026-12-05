@@ -12,7 +12,7 @@ Get the latest **VentiTrackerFlasher-Windows.zip** from the [Releases](../../rel
 
 1. Extract the whole zip, then run **VentiTrackerFlasher.exe**. Keep the `_internal` folder next to the EXE.
 2. Plug the tracker into your PC with a USB-C data cable and turn it on. Click **Refresh** and pick it under **Connected tracker**.
-3. Choose your tracker's sensor (**LSM6DSV** or **ICM-45686**). If you're not sure, check your order or contact us.
+3. Choose your tracker's sensor (**LSM6DSV**, **ICM-45686** or **BMI270**). If you're not sure, check your order or contact us.
 4. Enter your Wi-Fi name and password (2.4 GHz network).
 5. Click **Flash Firmware** and leave the tracker plugged in until it says **DONE**.
 6. Optional: click **USB IMU Preview** and rotate the tracker to check that it moves.
