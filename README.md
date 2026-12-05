@@ -28,3 +28,29 @@ Repeat for each tracker, then open SlimeVR. Your trackers will show up there aut
 - **Windows SmartScreen warning:** click **More info → Run anyway**.
 
 Need help? Contact us at [ventifbt.store](https://ventifbt.store).
+
+## Build from source
+
+The app is open source. To build it yourself on Windows with Python 3.12:
+
+```
+pip install -r requirements.txt
+python -m unittest discover -s tests -t .
+python scripts/package_windows.py
+```
+
+The app is created in `dist/VentiTrackerFlasher`. You can also run it without building: `python -m venti_updater.app`.
+
+| Folder | What's in it |
+|---|---|
+| `venti_updater/app.py` | The window and buttons |
+| `venti_updater/engine.py` | USB flashing (esptool), Wi-Fi setup and sensor check |
+| `venti_updater/protocol.py` | Messages sent to and read from the tracker |
+| `venti_updater/firmware.py` | The bundled firmware and its SHA-256 checks |
+| `firmware/` | The firmware files the app installs |
+
+Pull requests and forks for other boards are welcome.
+
+## License
+
+[MIT](LICENSE) © Venti FBT LLC. The bundled SlimeVR firmware and Python packages keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
