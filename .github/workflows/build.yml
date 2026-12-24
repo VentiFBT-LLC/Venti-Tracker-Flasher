@@ -5,9 +5,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  release:
+    # Publishing a release on GitHub builds the app and attaches the ZIP to it.
+    types: [published]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows:
@@ -35,3 +38,11 @@ jobs:
         with:
           name: VentiTrackerFlasher-Windows
           path: dist/VentiTrackerFlasher
+      - name: Attach the app to the published release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Compress-Archive -Path "dist/VentiTrackerFlasher/*" -DestinationPath "VentiTrackerFlasher-Windows.zip" -Force
+          gh release upload "${{ github.event.release.tag_name }}" "VentiTrackerFlasher-Windows.zip" --clobber --repo "${{ github.repository }}"
