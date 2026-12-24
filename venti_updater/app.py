@@ -252,7 +252,7 @@ class App(tk.Tk):
                     on_battery=lambda data: self.events.put(("imu_battery", "IMU preview", data)))
                 result = "Preview stopped."
             except Exception as ex:
-                result = "Preview stopped: " + str(ex)
+                result = "Preview stopped: " + engine.friendly_error(ex)
             self.events.put(("imu_stopped", "IMU preview", result))
         threading.Thread(target=worker, daemon=True).start()
 
@@ -393,7 +393,7 @@ class App(tk.Tk):
             try:
                 self.events.put(("done", label, job()))
             except Exception as ex:
-                self.events.put(("error", label, str(ex)))
+                self.events.put(("error", label, engine.friendly_error(ex)))
         threading.Thread(target=worker, daemon=True).start()
 
     # ----- events from worker threads -----------------------------------

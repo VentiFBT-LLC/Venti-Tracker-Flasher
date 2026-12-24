@@ -7,28 +7,50 @@ import time
 import serial
 from serial.tools import list_ports
 
+
+TRACKER_LABEL = "Venti Tracker"
+
 def ports():
     return [(p.device, p.description) for p in list_ports.comports()]
 
 def friendly_ports():
-    """Friendly selector names; flashing still uses the actual COM port.
+    """Trackers for the selector, trackers first; flashing still uses the actual COM port.
 
-    Generic ESP32-C3 native USB VID/PID does not verify Venti firmware.
+    Built-in serial ports (motherboard COM1, Bluetooth serial links) have no USB
+    vendor ID and are never trackers, so they are left out of the list.
     """
-    devices = []
+    trackers, others = [], []
     for p in list_ports.comports():
+        if p.vid is None:
+            continue
         port = p.device
         description = p.description or "Serial device"
         # Windows often includes the COM port in its device description already.
         description = re.sub(r"\s*\(COM\d+\)\s*$", "", description, flags=re.IGNORECASE).strip()
         if p.vid == 0x303A and p.pid == 0x1001:
-            label = f"Venti Tracker — ESP32-C3 ({port})"
+            trackers.append((port, f"{TRACKER_LABEL} — ESP32-C3 ({port})"))
         elif "venti" in description.lower() or "ventifbt" in description.lower():
-            label = f"Venti Tracker ({port})"
+            trackers.append((port, f"{TRACKER_LABEL} ({port})"))
         else:
-            label = f"{description} ({port})"
-        devices.append((port, label))
-    return devices
+            others.append((port, f"{description} ({port})"))
+    return trackers + others
+
+
+def friendly_error(ex):
+    """Turn common USB/serial failures into steps a customer can follow."""
+    text = str(ex)
+    lowered = text.lower()
+    port = re.search(r"'(COM\d+)'", text)
+    where = port.group(1) if port else "the tracker's port"
+    if isinstance(ex, PermissionError) or "access is denied" in lowered or "permissionerror" in lowered:
+        return (f"Can't open {where}: another program is using the tracker.\n\n"
+                "Close SlimeVR Server (also right-click its icon by the clock and choose Exit), "
+                "plus any other flasher windows or browser flasher tabs. Then unplug the tracker, "
+                "plug it back in, click Refresh and try again.")
+    if "could not open port" in lowered or "filenotfounderror" in lowered or "cannot find the file" in lowered:
+        return (f"Can't find the tracker on {where}. Unplug it, plug it back in with a data USB "
+                "cable, click Refresh and pick the tracker again.")
+    return text
 
 def verify_firmware(image_path, profile):
     """Accept only the exact bundled ESP32-C3 image (type, offset, size, SHA-256)."""
